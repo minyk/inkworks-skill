@@ -24,6 +24,7 @@ It started as a four-cylinder engine and was then split into a reusable kit and 
 | `kit/tools/record.py` | Frame-exact 60 fps clip with a drawn cursor and real mouse events, from a plan in `kit/tools/clips/` |
 | `kit/tools/engine_sound.py` | Example sound track synthesised from the clip's per-frame state |
 | `scripts/new_project.py` | Copies the kit into a new folder with a renamed mechanism and a chosen layout |
+| `scripts/build_single.py` | Bundles one mechanism into a single self-contained HTML file that opens from disk, with no server |
 | `references/mechanism-api.md` | Every field a mechanism file can set, and what the page does with it |
 | `references/look.md` | The visual spec for both layouts. Keep it |
 | `references/clips.md` | Recording the walkthrough and adding sound |
@@ -51,6 +52,18 @@ Needs a browser and Python 3 for the static server. The tools need `pip install 
 5. **Labels never pile up.** Callouts are laid out every frame in two columns. Point each one at a part that is visible from the default view, and give the compact list for phones.
 6. **Drawing, not render.** Light greys, ink outlines, flat toon light, no shadows, no environment maps, no post effects.
 7. **Real behaviour.** Use the real mechanism: real firing order, real valve timing, real check valve logic. Simplify numbers, never the logic, and say so in the text when you round.
+
+## One file, no server
+
+The kit ships as ES modules, so opening `kit/index.html` from disk fails: browsers block module imports over `file://`. When the page has to leave the machine, or the place it is opened cannot run a server, bundle it into one file:
+
+```bash
+python3 scripts/build_single.py ~/engine.html --mechanism engine --layout sheet
+```
+
+That writes 700 to 800 KB of HTML with the CSS, the vendored three.js, both kit modules and the mechanism inlined as one classic script. No server, no network, no build folder. Add `--offline` to also drop the Google Fonts links, so the page makes no request at all. It needs `esbuild` on PATH (`npm i -g esbuild`, `brew install esbuild`, `apk add esbuild`).
+
+Use it for anything that leaves the machine (mail, chat, a USB stick, AirDrop, an issue) and for machines where the tools do not run: on iOS, for example, Playwright cannot install, so `smoke.py`, `shoot.py` and `record.py` are unavailable and a real browser is the only check.
 
 ## Two layouts
 
